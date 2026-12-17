@@ -107,8 +107,8 @@ li.cur .choice{display:flex}
 .attrs .v{text-align:right;font-weight:500;white-space:nowrap;padding-left:10px}
 .attrs .s{text-align:right;font-size:12px;color:var(--mut);padding-left:10px;white-space:nowrap}
 .attrs .v.em{color:var(--mut);font-weight:400}
-.flash{animation:fl 1.4s cubic-bezier(.2,.8,.2,1)}
-@keyframes fl{0%{background:color-mix(in srgb,var(--acc) 35%,transparent)}100%{background:transparent}}
+.attrs>div{transition:background .8s ease-out}
+.attrs .hl{background:color-mix(in srgb,var(--acc) 30%,transparent)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chip{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap}
 .chip.j{border-color:var(--ink);background:var(--ink);color:var(--bg)}
@@ -456,6 +456,22 @@ const STEPS = [
 let cur = 0, cat = "vino", prevVals = {};
 const opts = () => ({ perm: $("perm").checked, cat });
 
+// Resaltado de los datos nuevos del perfil: quedan en naranja 5 segundos, aunque se vuelva a dibujar el panel.
+const HOLD = 5000;
+let changedAt = {}, hlTimer = 0;
+function paintHl() {
+  const now = Date.now();
+  let next = Infinity;
+  document.querySelectorAll("#attrs [data-k]").forEach((el) => {
+    const t = changedAt[el.dataset.k];
+    const left = t ? HOLD - (now - t) : 0;
+    el.classList.toggle("hl", left > 0);
+    if (left > 0) next = Math.min(next, left);
+  });
+  clearTimeout(hlTimer);
+  if (next < Infinity) hlTimer = setTimeout(paintHl, next + 20);
+}
+
 // Customer.io: integración JavaScript del workspace Hyppo (186015, US), la misma que usa la demo de Tomi.
 // La key pk_ es pública: solo identifica personas y manda eventos.
 const CIO_KEY = "pk_us_9eZE6ngOzWrmW4yFry0PbKI1JgnHD9Ah_02B35V";
@@ -564,14 +580,17 @@ function render() {
   $("wname").textContent = known ? "Lucía Giménez" : "Todavía no la conocemos";
   $("wsub").textContent = known ? (s.a.email ? "Un perfil: teléfono + email unidos" : "Perfil creado por la consulta de WhatsApp") : "Sin datos: empezá por el paso 1";
 
-  const vals = {};
+  const vals = {}, now = Date.now();
   $("attrs").innerHTML = ATTRS.map(([k, label]) => {
     const v = s.a[k];
     vals[k] = v ? String(v[0]) : "";
-    const fl = v && prevVals[k] !== vals[k] ? " flash" : "";
-    return '<div class="k' + fl + '">' + label + '</div><div class="v' + (v ? "" : " em") + fl + '">' + (v ? v[0] : "—") + '</div><div class="s' + fl + '">' + (v ? v[1] : "") + "</div>";
+    if (!v) delete changedAt[k];
+    else if (prevVals[k] !== vals[k]) changedAt[k] = now;
+    const d = ' data-k="' + k + '"';
+    return '<div class="k"' + d + ">" + label + '</div><div class="v' + (v ? "" : " em") + '"' + d + ">" + (v ? v[0] : "—") + '</div><div class="s"' + d + ">" + (v ? v[1] : "") + "</div>";
   }).join("");
   prevVals = vals;
+  paintHl();
 
   $("segs").innerHTML = s.g.size ? [...s.g].map((g) => '<span class="chip">' + g + "</span>").join("") : '<span class="chip none">Ninguno todavía</span>';
   $("jrn").innerHTML = s.j.size ? [...s.j].map((g) => '<span class="chip j">' + g + "</span>").join("") : '<span class="chip none">Ninguno todavía</span>';
@@ -600,7 +619,7 @@ $("next").addEventListener("click", () => go(cur + 1));
 $("prev").addEventListener("click", () => go(cur - 1));
 $("reset").addEventListener("click", () => {
   try { window.cioanalytics.reset(); } catch (err) {}
-  run = newRun(); sent = new Set(); calls = 0; prevVals = {}; paintCio(); go(0);
+  run = newRun(); sent = new Set(); calls = 0; prevVals = {}; changedAt = {}; paintCio(); go(0);
 });
 $("perm").addEventListener("change", () => {
   if (sent.has(0)) cio("identify", { acepta_whatsapp: $("perm").checked });
