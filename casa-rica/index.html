@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Customer.io para Casa Rica</title>
+<meta name="claude:search" content="Demo interactiva de Customer.io armada por Hyppo para Casa Rica, una cadena de supermercados. Muestra cómo los datos de WhatsApp, el e-commerce, la caja de sucursal, el CRM y Meta se unen en un perfil por cliente, y simula paso a paso los flujos de estado del pedido, carrito abandonado, Viernes de Bodega segmentado y recompra. Estilo Hyppo en blanco, negro y naranja, con un panel de perfil y un teléfono que muestra los mensajes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#000,#f5f5f5);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#eaeaea,#2a2a2a);--line2:light-dark(#d4d4d4,#3a3a3a);--panel:light-dark(#f5f5f5,#151515);--card:light-dark(#fff,#101010);--acc:#ff6a00;--acct:light-dark(#b84c00,#ff8a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark] .logo{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:700;line-height:1.05;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px)}
+h2{font-size:clamp(28px,3.6vw,44px)}
+h3{font-size:19px;letter-spacing:-.01em}
+p{margin:0}
+.cap{font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:14px}
+.lead{font-size:18px;color:var(--mut);max-width:62ch;margin-top:18px}
+.note{font-size:13px;color:var(--mut);margin-top:18px}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font:500 15px "Space Grotesk",sans-serif;border-radius:4px;cursor:pointer;text-decoration:none;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
+.btn:hover{background:var(--acc);border-color:var(--acc);color:#000}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--panel);color:var(--ink);border-color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default;background:transparent;color:var(--ink);border-color:var(--line2)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.top .logo{height:30px;width:auto}
+.top b{font-size:16px;letter-spacing:-.01em}
+.top nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.top nav a{text-decoration:none;color:var(--mut)}
+.top nav a:hover{color:var(--ink)}
+.hero-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.hero-head .side{border-left:1px solid var(--line);padding-left:24px;font-size:15px;color:var(--mut)}
+.hero-head .side strong{display:block;color:var(--ink);font-size:clamp(44px,6vw,72px);line-height:1;letter-spacing:-.04em;margin-bottom:6px}
+.map{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(40px,.45fr) minmax(0,1fr);margin-top:40px;align-items:center}
+.srcs{list-style:none;margin:0;padding:0;display:grid;gap:10px;position:relative;z-index:1}
+.src{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.src .nm{font-weight:700;font-size:15px;white-space:nowrap}
+.src .wh{font-size:14px;color:var(--mut)}
+.src .id{grid-column:2;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pcard{grid-column:3;position:relative;z-index:1;background:#000;color:#fff;border-radius:8px;padding:22px 22px 18px}
+.pcard .who{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pcard .av{width:44px;height:44px;background:var(--acc);color:#000;display:grid;place-items:center;font-weight:700;font-size:18px;border-radius:4px}
+.pcard .who b{font-size:22px;letter-spacing:-.02em}
+.pcard .who span{display:block;font-size:13px;color:#9a9a9a}
+.pcard dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:14px}
+.pcard dt,.pcard dd{margin:0;padding:7px 0;border-top:1px solid #2e2e2e}
+.pcard dt{color:#bdbdbd}
+.pcard dd{text-align:right;white-space:nowrap}
+.pcard dd i{font-style:normal;font-size:12px;color:#9a9a9a;margin-left:8px}
+.pcard .tag{display:inline-block;margin-top:14px;font-size:12px;color:#9a9a9a}
+.sec-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 40px;align-items:end;margin-bottom:28px}
+.sec-head p.lead{margin-top:0}
+.sim{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr) minmax(0,.85fr);gap:18px;align-items:start}
+.col{border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.colh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.colh .live{display:inline-flex;align-items:center;gap:6px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink)}
+.colh .live::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--acc)}
+.colh .live.off::before{background:var(--line2)}
+.cio{font-size:13px;color:var(--mut);margin-top:12px;padding:10px 12px;background:var(--panel);border-radius:4px;overflow-wrap:anywhere}
+.cio b{color:var(--ink);font-weight:500}
+.perm{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
+.perm input{appearance:none;width:44px;height:26px;border-radius:999px;background:var(--line2);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.perm input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:999px;background:#fff;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.perm input:checked{background:var(--acc)}
+.perm input:checked::after{transform:translateX(18px)}
+#steps{list-style:none;margin:0;padding:6px 0}
+#steps li{border-bottom:1px solid var(--line)}
+#steps li:last-child{border-bottom:0}
+.step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:12px 16px;cursor:pointer}
+.step:hover{background:var(--panel)}
+.step .n{grid-row:span 3;width:30px;height:30px;display:grid;place-items:center;border:1.5px solid var(--line2);border-radius:4px;font-weight:700;font-size:14px;color:var(--mut)}
+.step .w{font-size:12px;color:var(--mut)}
+.step .t{font-weight:700;font-size:15px;line-height:1.25}
+.step .d{font-size:14px;color:var(--mut);display:none}
+li.done .n{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+li.cur .n{background:var(--acc);border-color:var(--acc);color:#000}
+li.cur .step{background:var(--panel)}
+li.cur .d{display:block}
+.choice{display:none;gap:8px;padding:0 16px 14px 58px;background:var(--panel);flex-wrap:wrap}
+li.cur .choice{display:flex}
+.choice button{min-height:40px;padding:0 14px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);font:500 14px "Space Grotesk",sans-serif;cursor:pointer}
+.choice button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid var(--line)}
+.ctl .btn{flex:1 1 auto;justify-content:center}
+.prof{padding:16px}
+.prof .who{display:flex;align-items:center;gap:12px}
+.prof .av{width:40px;height:40px;border-radius:4px;display:grid;place-items:center;font-weight:700;background:var(--panel);color:var(--mut)}
+.prof .who.known .av{background:var(--acc);color:#000}
+.prof .who b{font-size:19px;letter-spacing:-.02em;display:block;line-height:1.2}
+.prof .who span{font-size:13px;color:var(--mut)}
+.attrs{display:grid;grid-template-columns:minmax(0,1fr) auto auto;margin-top:14px;font-size:14px}
+.attrs>div{padding:6px 0;border-top:1px solid var(--line)}
+.attrs .k{color:var(--mut)}
+.attrs .v{text-align:right;font-weight:500;white-space:nowrap;padding-left:10px}
+.attrs .s{text-align:right;font-size:12px;color:var(--mut);padding-left:10px;white-space:nowrap}
+.attrs .v.em{color:var(--mut);font-weight:400}
+.flash{animation:fl 1.4s cubic-bezier(.2,.8,.2,1)}
+@keyframes fl{0%{background:color-mix(in srgb,var(--acc) 35%,transparent)}100%{background:transparent}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap}
+.chip.j{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip.none{color:var(--mut);border-style:dashed}
+.lbl{font-size:13px;color:var(--mut);margin-top:14px}
+.act{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line);max-height:330px;overflow:auto}
+.act li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);animation:in .35s cubic-bezier(.2,.8,.2,1)}
+.act .e{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.act .src2{font-size:12px;padding:1px 8px;border:1px solid var(--line2);border-radius:999px;white-space:nowrap;align-self:start}
+.act .p{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.act .tm{grid-column:1/-1;font-size:12px;color:var(--mut)}
+.act li.sys .e{font-weight:500;color:var(--acct)}
+.act li.empty{display:block;color:var(--mut);font-size:14px;animation:none}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.phone{border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--card)}
+.ph-bar{display:flex;justify-content:space-between;padding:10px 14px;background:var(--ink);color:var(--bg);font-size:13px}
+.inbox{padding:14px;display:grid;gap:12px;min-height:360px;max-height:560px;overflow:auto;align-content:start;background:var(--panel)}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;animation:in .35s cubic-bezier(.2,.8,.2,1)}
+.msg .ch{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-bottom:4px}
+.msg .ch b{color:var(--ink);font-weight:700}
+.msg .sj{font-weight:700;margin-bottom:2px}
+.msg.wa{border-left:4px solid var(--acc)}
+.msg .ctx{font-size:12px;color:var(--mut);margin-top:6px;border-top:1px dashed var(--line2);padding-top:6px}
+.msg .ab{font-size:12px;margin-top:6px;color:var(--acct)}
+.inbox .empty{color:var(--mut);font-size:14px;text-align:center;padding:40px 8px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13px;font-weight:500;color:var(--mut);padding:10px 12px 10px 0;border-bottom:1.5px solid var(--ink)}
+.tbl td{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{font-weight:700;white-space:nowrap}
+.tbl .ch2{white-space:nowrap}
+.conn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:1.5px solid var(--ink);margin-top:28px}
+.conn>div{padding:18px 18px 18px 0;border-bottom:1px solid var(--line)}
+.conn h3{margin-bottom:6px}
+.conn p{font-size:15px;color:var(--mut)}
+.st{display:inline-block;margin-top:10px;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line2)}
+.st.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.callout{margin-top:24px;padding:18px 20px;border:1.5px solid var(--ink);border-radius:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.callout strong{font-size:15px;white-space:nowrap}
+.dark{background:#000;color:#fff}
+.dark .cap{color:#9a9a9a}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px;margin-top:32px}
+.num{border-top:1px solid #2e2e2e;padding-top:18px}
+.num strong{display:block;font-size:clamp(56px,8vw,104px);line-height:.95;letter-spacing:-.045em;font-weight:700}
+.num.a strong{color:var(--acc)}
+.num p{color:#bdbdbd;margin-top:10px;max-width:30ch}
+.dark .note{color:#9a9a9a;margin-top:28px;font-size:15px;max-width:70ch}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:32px;border-top:1.5px solid var(--ink)}
+.plan>div{padding:20px 24px 20px 0;border-right:1px solid var(--line)}
+.plan>div+div{padding-left:24px}
+.plan>div:last-child{border-right:0}
+.plan strong{display:block;font-size:clamp(56px,7vw,96px);line-height:.95;letter-spacing:-.045em}
+.plan small{font-size:13px;color:var(--mut);letter-spacing:.12em;text-transform:uppercase}
+.plan h3{margin:14px 0 6px}
+.plan p{color:var(--mut);font-size:15px}
+.close{background:var(--acc);color:#000}
+.close h2{font-size:clamp(44px,7vw,88px);letter-spacing:-.04em}
+.close .row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.close ul{margin:0;padding:0;list-style:none;font-size:16px}
+.close li{padding:10px 0;border-top:1px solid rgba(0,0,0,.25)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:40px;font-size:14px}
+@media(max-width:1100px){.sim{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.sim .stepcol{grid-column:1/-1}#steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#steps li:nth-last-child(2){border-bottom:0}}
+@media(max-width:860px){.hero-head,.sec-head,.close .row{grid-template-columns:minmax(0,1fr)}.hero-head .side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}.map{grid-template-columns:minmax(0,1fr);gap:16px}.pcard{grid-column:1}#wires{display:none}.map .arrow{display:block}}
+@media(min-width:861px){.map .arrow{display:none}}
+.map .arrow{text-align:center;font-size:14px;color:var(--mut)}
+@media(max-width:700px){.sim{grid-template-columns:minmax(0,1fr)}#steps{display:block}.plan{grid-template-columns:minmax(0,1fr)}.plan>div,.plan>div+div{padding:18px 0;border-right:0;border-bottom:1px solid var(--line)}.top nav{display:none}.callout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tbl{font-size:14px}.tbl thead{display:none}.tbl tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.tbl td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border:0;padding:3px 0;white-space:normal}.tbl td::before{content:attr(data-l);color:var(--mut);font-weight:400}.tbl td:first-child{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" alt="Hyppo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAAB5CAYAAAC5kDaaAAAEOUlEQVR4AezZMWgUQRQG4Jk9IyISxSrZy14CYmMaRURNFTFgoxBsxF6wiaCIWtiIhYVBDai9lZ3YiAgqWCgBQTDFifXe3nGYiHJCgjmy4yQ5zHLZUTM372XX+5d9OreTeW/225cj3HkCx4rA0NDQtiAo3gsCX7mOYrF4HNArzEI0m82jQqiLrZdO//M89QrQTknNyQBttnE6A2innOZkgDbbOJ0BtFNOczJAm22czgDaKac5GaDNNk5nAO2U05xsU6HN2/r/ZgDN9EwBDWgmAaYy6GhAMwkwlUFHA5pJgKkMOhrQTAJMZTz9ReS4DudfSOqc933f3850H5kvs/zW8ZRolxNSysNEuTtPy5xhGZq5ZHeWAzTTcwc0oJkEmMqgowHNJMBUBh0NaCYBpjLoaEAzCTCVQUdvCjRT0W4sg45meuqAXoX2CgV1d3VI8y+gtWsQFD8rJfYLwiN30KVS/8HBQX+k0yiV/LEg8B/r+CmE2ktovJI6d9BxLJ/EsXjXaegOfqkFzurYqoP8zB00uQhRAUATwbanBXS7CNFrQBPBtqcFdLsI0esMQRPdYUbSAprpQQAa0EwCTGXQ0YBmEmAqg44GNJMAU5lcdfTAQP9pKdUuJhunZUih9bcWBYe7lUJ440LInSKHh0e85zPDw8MuPu+VpVLfPv0B/R7i/ZKlJ4XWH66fazS+3RkY8C/YgheLfceCoH8yjuUDKcUIkQR5WlLo1u4nNNCtRuP7W/210fRGw/O8R0LIy1LKUZHjw2Pa+w79a39I1zpiESW9JvcnFzQVVKQf4Bv9FvW6k6DaXDJvnqFnlPLO9/buPhFFtbFOQkpxM4lCMc4xtJqJouh5uVxe7BQmDGs3dI4rOsjOvELPKqUeOlRR+q+aDw7zrUuVS2j9fjwfRfX36+4mwxdyCZ1hT+PWAG2kcTsBaLeexmyANtK4nfgTtNtKXZ4N0EwNAGhAMwkwlUFHA5pJgKkMOhrQTAJMZdDRgDYLSKlemGezOcPS0VLKU/rz3gPuwrueTU7zrqih5yuV2pYwrD6rVqsfNxJ/+dmv5lvK5gwptO7gk/q2l3R0/UkK3fW6CQBAJzAoh4Cm1E3kBnQCg3IIaErdRG5AJzAoh4Cm1E3kBnQCg3IIaErdRG5AJzB+DwkGgCZATUsJ6DQVgmuAJkBNSwnoNBWCa4AmQE1LCeg0FYJrgCZATUsJ6DQVgmuAbqEWCktf9PCTDpIT0C3WMKyXm814VClxVQg55SqkFNcWFhZ7AS3Wjnq9PhtFtclKpXrJVYRh7fbc3NyPf4de2w9GFgKAtkCzWQJoGzWLNYC2QLNZAmgbNYs1gLZAs1kCaBs1izWAtkCzWQJoGzWLNYC2QLNZAmgbNYs1OYG2uLOMLQE00wMBNKCZBJjKoKMBzSTAVAYdzQUdx3KMppac6unpmabJnb+svwAAAP//PG1jtQAAAAZJREFUAwCR/xbAivquJQAAAABJRU5ErkJggg==">
+  <b>Hyppo × Casa Rica</b>
+  <nav aria-label="Secciones"><a href="#demo">Demo</a><a href="#flujos">Flujos</a><a href="#datos">Datos</a><a href="#plan">Plan</a></nav>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <div class="hero-head">
+      <div>
+        <p class="cap">Demo · Customer.io para Casa Rica</p>
+        <h1>Un perfil por cliente, en la web, la sucursal y WhatsApp.</h1>
+        <p class="lead">Hoy la consulta queda en el WhatsApp de SAC, el pedido en el e-commerce, la compra de la sucursal en la caja y el contacto en Zoho. Customer.io los junta en un solo perfil y decide qué mandarle a cada persona, por qué canal y cuándo.</p>
+        <p style="margin-top:22px"><a class="btn" href="#demo">Ir a la demo →</a></p>
+      </div>
+      <div class="side"><strong>15 días</strong>tardó la implementación de Customer.io en Big Box, en cinco países de la región. Desde el día uno, cada área trabaja sobre el mismo cliente.</div>
+    </div>
+
+    <div class="map" id="map">
+      <ul class="srcs" id="srcs">
+        <li class="src"><span class="nm">Instagram</span><span class="wh">Consulta por un regalo</span><span class="id">Mensaje directo · deriva a WhatsApp</span></li>
+        <li class="src"><span class="nm">WhatsApp SAC</span><span class="wh">Consultas y estado del pedido</span><span class="id">+595 981 555 013</span></li>
+        <li class="src"><span class="nm">E-commerce</span><span class="wh">Registro, pedidos y carritos</span><span class="id">lucia.gimenez@gmail.com · Pedido #W-20931</span></li>
+        <li class="src"><span class="nm">Caja de sucursal</span><span class="wh">Compra con cédula</span><span class="id">Ticket ₲ 238.000</span></li>
+        <li class="src"><span class="nm">Zoho CRM</span><span class="wh">Ficha de cliente</span><span class="id">Contacto y datos de facturación</span></li>
+        <li class="src"><span class="nm">Meta Ads</span><span class="wh">Clic en anuncio</span><span class="id">Campaña Fiestas</span></li>
+      </ul>
+      <p class="arrow">↓ todo termina en un perfil</p>
+      <div class="pcard" id="pcard">
+        <div class="who"><div class="av">LG</div><div><b>Lucía Giménez</b><span>Perfil en Customer.io</span></div></div>
+        <dl>
+          <dt>Teléfono</dt><dd>+595 981 555 013<i>WhatsApp</i></dd>
+          <dt>Email</dt><dd>lucia.gimenez@gmail.com<i>Web</i></dd>
+          <dt>Compra en</dt><dd>Web y sucursal<i>Web + caja</i></dd>
+          <dt>Compras en 90 días</dt><dd>11<i>Web + caja</i></dd>
+          <dt>Ticket promedio</dt><dd>₲ 385.000<i>Web + caja</i></dd>
+          <dt>Le interesa</dt><dd>Vinos y quesos<i>Web + caja</i></dd>
+          <dt>Pedido en curso</dt><dd>En camino<i>Web</i></dd>
+          <dt>Acepta WhatsApp</dt><dd>Sí<i>WhatsApp</i></dd>
+        </dl>
+        <span class="tag">Clienta de ejemplo: datos ilustrativos.</span>
+      </div>
+      <svg id="wires" aria-hidden="true"></svg>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="demo" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="cap">La demo</p><h2>Lucía, de la consulta a la recompra.</h2></div>
+      <p class="lead">Recorré los siete pasos y mirá tres cosas a la vez: lo que hace Lucía, cómo se arma su perfil en Customer.io y lo que le llega. En el paso 2 elegí qué compra, y probá prender y apagar el permiso de WhatsApp.</p>
+    </div>
+
+    <div class="sim">
+      <div class="col stepcol">
+        <div class="colh"><span>Lo que hace Lucía</span><span id="pos">Paso 0 de 7</span></div>
+        <label class="perm" for="perm"><input type="checkbox" id="perm"><span>Lucía aceptó recibir novedades por WhatsApp</span></label>
+        <ol id="steps"></ol>
+        <div class="ctl">
+          <button class="btn ghost" id="prev" type="button">← Anterior</button>
+          <button class="btn" id="next" type="button">Siguiente paso →</button>
+          <button class="btn ghost" id="reset" type="button">Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="colh"><span>Customer.io · Perfil</span><span class="live off" id="cstat">Conectando…</span></div>
+        <div class="prof">
+          <div class="who" id="who"><div class="av" id="av">?</div><div><b id="wname">Todavía no la conocemos</b><span id="wsub">Sin datos: empezá por el paso 1</span></div></div>
+          <p class="cio" id="cio"></p>
+          <div class="attrs" id="attrs"></div>
+          <p class="lbl">Segmentos</p><div class="chips" id="segs"></div>
+          <p class="lbl">Flujos en los que está</p><div class="chips" id="jrn"></div>
+          <p class="lbl">Actividad</p>
+          <ul class="act" id="act"></ul>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="ph-bar"><span>Lo que le llega a Lucía</span><span id="mcount">0 mensajes</span></div>
+        <div class="inbox" id="inbox"></div>
+      </div>
+    </div>
+    <p class="note">Cada paso manda el perfil y los eventos de verdad al workspace Hyppo de Customer.io; los mensajes del teléfono son ilustrativos. Lucía es una clienta de ejemplo. Nombres, montos y productos son ilustrativos; Power Monday y Viernes de Bodega son las promociones que Casa Rica publica hoy en su web. Los flujos reales los definimos juntos.</p>
+  </div>
+</section>
+
+<section class="band" id="flujos" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="cap">Primeros flujos</p><h2>Qué mandamos, a quién y cuándo.</h2></div>
+      <p class="lead">El cambio de fondo: dejar de mandar lo mismo a toda la base y mandar a cada cliente lo que compra, por el canal que usa, en el momento justo.</p>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Flujo</th><th>Se dispara cuando</th><th>Canal</th><th>Qué miramos</th></tr></thead>
+      <tbody id="flows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wrap">
+    <p class="cap">Por qué ahora</p>
+    <h2>Los datos ya están. Falta usarlos.</h2>
+    <div class="nums">
+      <div class="num"><strong>15 días</strong><p>para implementar Customer.io en Big Box, en cinco países.</p></div>
+      <div class="num"><strong>4 áreas</strong><p>e-commerce, CRM, SAC y redes trabajando sobre el mismo perfil.</p></div>
+      <div class="num a"><strong>1 perfil</strong><p>por cliente, con todo lo que compra en la web y en la sucursal.</p></div>
+    </div>
+    <p class="note">Para dimensionar la propuesta nos faltan dos datos de Casa Rica: cuántos clientes activos tuvieron en el último año y cuántos usuarios únicos escriben por WhatsApp cada mes.</p>
+  </div>
+</section>
+
+<section class="band" id="datos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="cap">De dónde viene cada dato</p><h2>Qué se conecta y cómo.</h2></div>
+      <p class="lead">El e-commerce es la fuente principal y manda eventos en tiempo real. El resto entra según lo que permita cada sistema; lo confirmamos con IT en la llamada técnica.</p>
+    </div>
+    <div class="conn" id="conn"></div>
+    <div class="callout"><strong>Bot de WhatsApp</strong><p>WhatsApp es donde terminan las consultas que llegan por redes. El bot con IA, cómo se entrena y cómo trabajan los agentes lo vemos en la segunda reunión, como quedamos. En esta demo WhatsApp es un canal de envío: solo a quien dio permiso y diciendo por qué le escribimos.</p></div>
+  </div>
+</section>
+
+<section class="band" id="plan" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <p class="cap">Plan</p>
+    <h2>90 días para tener los primeros resultados.</h2>
+    <div class="plan">
+      <div><small>Mes 1</small><strong>30</strong><h3>Integración</h3><p>E-commerce en tiempo real, WhatsApp y Zoho. Base de clientes del último año limpia y sin duplicados. Audiencias en Meta.</p></div>
+      <div><small>Mes 2</small><strong>60</strong><h3>Primeros flujos</h3><p>Bienvenida, estado del pedido, carrito abandonado y Viernes de Bodega segmentado. Sumamos las compras de sucursal.</p></div>
+      <div><small>Mes 3</small><strong>90</strong><h3>Tests y escala</h3><p>Recompra, recomendaciones por categoría y primeros tests mensuales, con lectura de resultados.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band close">
+  <div class="wrap">
+    <div class="row">
+      <h2>Let's Size Up.</h2>
+      <ul>
+        <li>Validar los puntos de dolor de cada área: e-commerce, CRM, SAC y redes.</li>
+        <li>Pasarnos clientes activos del último año y usuarios únicos por mes en WhatsApp.</li>
+        <li>Agendar la segunda reunión: bot de WhatsApp con IA.</li>
+      </ul>
+    </div>
+    <div class="foot"><span>Hyppo · Data Marketing Agency</span><span>hyppo.io</span></div>
+  </div>
+</section>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+
+const FLOWS = [
+  ["Bienvenida", "Primer registro en la web o primera consulta por WhatsApp", "Email", "Segunda compra en 30 días"],
+  ["Estado del pedido", "Pedido confirmado, despachado y entregado", "WhatsApp con permiso, si no email", "Consultas al SAC por pedidos"],
+  ["Carrito abandonado", "Deja productos en el carrito y no compra en 1 hora", "Email o WhatsApp", "Carritos recuperados"],
+  ["Viernes de Bodega segmentado", "Cada viernes, solo a quien compra bebidas", "Email o WhatsApp", "Venta de bebidas por envío y bajas"],
+  ["Power Monday segmentado", "Cada lunes, a quien compra frutas y verduras", "Email o WhatsApp", "Venta de frescos por envío"],
+  ["Recompra", "Pasa más tiempo del habitual sin comprar", "Email o WhatsApp", "Vuelta en 30 días"],
+  ["Audiencias para pauta", "Segmentos sincronizados con Meta, compras de sucursal incluidas", "Meta Ads", "Costo por venta, online y en sucursal"],
+  ["Tests mensuales", "Uno por mes: asunto, horario, canal u oferta", "Todos", "Ganador y aprendizaje"]
+];
+const HEADS = ["Flujo", "Se dispara cuando", "Canal", "Qué miramos"];
+$("flows").innerHTML = FLOWS.map((r) => "<tr>" + r.map((c, i) => '<td data-l="' + HEADS[i] + '"' + (i === 2 ? ' class="ch2"' : "") + ">" + c + "</td>").join("") + "</tr>").join("");
+
+const CONN = [
+  ["E-commerce", "Registro, pedidos, carritos y estado de cada pedido, en tiempo real.", "API o SDK · a confirmar con IT", false],
+  ["WhatsApp", "Envíos con permiso y contexto de las consultas de SAC, por la API oficial.", "A definir número y proveedor", false],
+  ["Caja de sucursales", "Compras identificadas con cédula o RUC: sucursal, total y productos.", "A confirmar con IT", false],
+  ["Zoho CRM", "Puede seguir como está; definimos juntos qué datos se sincronizan.", "A definir juntos", false],
+  ["Meta Ads", "Audiencias para pautar mejor, no pagar por quien ya compró y medir ventas en sucursal.", "Audiencias", true]
+];
+$("conn").innerHTML = CONN.map((c) => "<div><h3>" + c[0] + "</h3><p>" + c[1] + '</p><span class="st' + (c[3] ? " ok" : "") + '">' + c[2] + "</span></div>").join("");
+
+const ATTRS = [
+  ["nombre", "Nombre"], ["telefono", "Teléfono"], ["email", "Email"], ["permiso", "Acepta WhatsApp"],
+  ["canal", "Compra en"], ["compras", "Compras"], ["ticket", "Último ticket"],
+  ["interes", "Le interesa"], ["pedido", "Último pedido web"], ["carrito", "Carrito"]
+];
+
+function ev(s, name, src, props, sys) { s.act.push({ t: s.when, name, src, props, sys }); }
+function send(s, o, ch, m) {
+  let c = ch;
+  if (ch === "auto") {
+    if (o.perm) c = "wa";
+    else { c = "email"; ev(s, "WhatsApp no enviado: sin permiso, va por email", "Customer.io", null, true); }
+  }
+  const first = c === "wa" && !s.msgs.some((x) => x.ch === "wa");
+  s.msgs.push(Object.assign({ ch: c, t: s.when, ctx: first }, m));
+  ev(s, (c === "wa" ? "WhatsApp enviado" : "Email enviado") + ": " + (m.sj || m.flow), "Customer.io", { flujo: m.flow }, true);
+}
+
+const STEPS = [
+  { w: "Lunes 18:20", t: "Pregunta por Instagram y sigue por WhatsApp", d: "Lucía pregunta por un regalo para las fiestas. Como casi siempre, la charla termina en el WhatsApp de SAC, y Customer.io crea su perfil con el teléfono.",
+    run(s, o) {
+      Object.assign(s.a, { nombre: ["Lucía Giménez", "WhatsApp"], telefono: ["+595 981 555 013", "WhatsApp"], permiso: [o.perm ? "Sí" : "No", "WhatsApp"] });
+      ev(s, "consulta_whatsapp", "WhatsApp", { origen: "Instagram", tema: "regalo para fiestas", atendió: "SAC" });
+      s.g.add("Consultó por WhatsApp");
+    } },
+  { w: "Lunes 21:10", t: "Se registra y compra en la web", d: "Entra al e-commerce con su email y hace su primer pedido. Customer.io une el email al teléfono de WhatsApp. Elegí qué compra:", choice: true,
+    run(s, o) {
+      const v = o.cat === "vino";
+      Object.assign(s.a, { email: ["lucia.gimenez@gmail.com", "Web"], canal: ["Web", "Web"], compras: [1, "Web"],
+        ticket: [v ? "₲ 412.000" : "₲ 186.000", "Web"], interes: [v ? "Vinos y quesos" : "Frutas y verduras", "Web"], pedido: ["Confirmado", "Web"] });
+      ev(s, "Perfil unido: teléfono de WhatsApp + email de la web", "Customer.io", null, true);
+      ev(s, "pedido_realizado", "Web", { pedido: "#W-20931", total: v ? "₲ 412.000" : "₲ 186.000", productos: v ? "vino tinto Aldonza, quesos, panettone" : "frutas, verduras, pan de masa madre" });
+      s.g.add("Compradores web");
+      s.g.add(v ? "Compran bebidas" : "Compran frescos");
+      s.j.add("Bienvenida");
+      send(s, o, "email", { flow: "Bienvenida", sj: "Bienvenida a Casa Rica", b: "Hola Lucía, gracias por tu primera compra online. Te contamos cómo seguir tu pedido y las promociones de cada semana." });
+      s.j.add("Estado del pedido");
+      send(s, o, "auto", { flow: "Estado del pedido", sj: "Recibimos tu pedido", b: "Lucía, recibimos tu pedido #W-20931. Te avisamos por acá cuando salga a reparto." });
+    } },
+  { w: "Martes 10:30", t: "Su pedido sale a reparto", d: "El e-commerce avisa que el pedido salió. Customer.io le escribe solo, así Lucía no tiene que preguntarle al SAC dónde está.",
+    run(s, o) {
+      s.a.pedido = ["En camino", "Web"];
+      ev(s, "pedido_despachado", "Web", { pedido: "#W-20931", entrega: "hoy de 12:00 a 14:00" });
+      send(s, o, "auto", { flow: "Estado del pedido", sj: "Tu pedido está en camino", b: "Tu pedido #W-20931 ya salió. Llega hoy entre las 12:00 y las 14:00." });
+      ev(s, "Una consulta menos para el SAC: Lucía ya sabe dónde está su pedido", "Customer.io", null, true);
+      ev(s, "pedido_entregado", "Web", { pedido: "#W-20931" });
+      s.a.pedido = ["Entregado", "Web"];
+    } },
+  { w: "Sábado 11:15", t: "Compra en la sucursal", d: "Pasa por la sucursal y da su cédula en la caja. La compra entra al mismo perfil: ahora sabemos que compra en los dos canales.",
+    run(s, o) {
+      const v = o.cat === "vino";
+      Object.assign(s.a, { canal: ["Web y sucursal", "Caja"], compras: [2, "Caja"], ticket: ["₲ 238.000", "Caja"] });
+      ev(s, "compra_sucursal", "Caja", { total: "₲ 238.000", productos: v ? "vino blanco, tabla de fiambres" : "frutas, verduras, yogur", identificada_con: "cédula" });
+      s.g.add("Clientes omnicanal");
+    } },
+  { w: "Miércoles 22:40", t: "Deja el carrito de las fiestas", d: "Arma el carrito para Nochebuena y no lo termina. A la hora le llega un recordatorio. Cuando compra, sale del flujo.",
+    run(s, o) {
+      const v = o.cat === "vino";
+      s.a.carrito = ["Abandonado", "Web"];
+      ev(s, "carrito_abandonado", "Web", { productos: v ? "espumante, panettone, jamón crudo" : "pan dulce, frutas secas, sidra", total: v ? "₲ 520.000" : "₲ 265.000" });
+      s.j.add("Carrito abandonado");
+      send(s, o, "auto", { flow: "Carrito abandonado", sj: "Te guardamos el carrito", b: "Lucía, te quedó armado el carrito para Nochebuena. ¿Lo terminamos? Lo recibís el día que elijas." });
+      ev(s, "pedido_realizado", "Web", { origen: "recordatorio de carrito", total: v ? "₲ 520.000" : "₲ 265.000" });
+      Object.assign(s.a, { carrito: ["Recuperado", "Web"], compras: [3, "Web"] });
+      s.j.delete("Carrito abandonado");
+      ev(s, "Conversión atribuida al flujo Carrito abandonado; sale del flujo", "Customer.io", null, true);
+    } },
+  { w: "Viernes 09:00", t: "Llega el Viernes de Bodega", d: "Hoy el Viernes de Bodega le llega a toda la base. Con Customer.io le llega solo a quien compra bebidas, con lo que suele llevar. Mirá qué pasa según lo que eligió en el paso 2.",
+    run(s, o) {
+      if (o.cat === "vino") {
+        s.j.add("Viernes de Bodega");
+        send(s, o, "auto", { flow: "Viernes de Bodega", sj: "Lucía, tu tinto tiene 20% OFF", b: "Es Viernes de Bodega: 20% OFF en todas las bebidas. El Aldonza que llevaste y tres tintos parecidos, listos para tu pedido.",
+          ab: "Test A/B en curso: el vino que ya compró contra una selección nueva; gana el que vende más." });
+      } else {
+        ev(s, "No recibe el Viernes de Bodega: no compra bebidas", "Customer.io", null, true);
+        s.when = "Lunes 09:00";
+        s.j.add("Power Monday");
+        send(s, o, "auto", { flow: "Power Monday", sj: "Lucía, hoy es Power Monday", b: "30% OFF en frutas y verduras, lo que más llevás. ¿Te armamos el pedido de la semana?" });
+      }
+    } },
+  { w: "3 semanas después", t: "Deja de comprar", d: "Lucía compraba todas las semanas. Al pasar tres sin compras entra sola a un segmento: le escribimos y la sumamos a una audiencia de Meta. Cuando vuelve, sale de las dos.",
+    run(s, o) {
+      const v = o.cat === "vino";
+      s.g.add("Sin compras en 21 días");
+      ev(s, "Entró al segmento: Sin compras en 21 días", "Customer.io", null, true);
+      s.j.add("Recompra");
+      ev(s, "audiencia_actualizada", "Meta", { audiencia: "Reactivación", cambio: "entra" });
+      send(s, o, "auto", { flow: "Recompra", sj: v ? "Lucía, llegaron tintos nuevos" : "Lucía, ¿armamos tu compra de la semana?",
+        b: v ? "Entraron etiquetas nuevas parecidas a las que te gustan. ¿Te armamos el pedido con envío hoy?" : "Tu compra de siempre está a un clic: frutas, verduras y pan de masa madre. ¿Te la mandamos hoy?" });
+      ev(s, "pedido_realizado", "Web", { origen: "flujo Recompra" });
+      s.a.compras = [4, "Web"];
+      s.g.delete("Sin compras en 21 días");
+      ev(s, "Conversión atribuida al flujo Recompra", "Customer.io", null, true);
+      ev(s, "audiencia_actualizada", "Meta", { audiencia: "Reactivación", cambio: "sale: ya compró" });
+    } }
+];
+
+let cur = 0, cat = "vino", prevVals = {};
+const opts = () => ({ perm: $("perm").checked, cat });
+
+// Customer.io: integración JavaScript del workspace Hyppo (186015, US), la misma que usa la demo de Tomi.
+// La key pk_ es pública: solo identifica personas y manda eventos.
+const CIO_KEY = "pk_us_9eZE6ngOzWrmW4yFry0PbKI1JgnHD9Ah_02B35V";
+const CIO_PEOPLE = "https://fly.customer.io/workspaces/186015/journeys/people";
+(function (writeKey) {
+  var i = "cioanalytics", analytics = (window[i] = window[i] || []);
+  if (analytics.initialize || analytics.invoked) return;
+  analytics.invoked = !0;
+  analytics.methods = ["trackSubmit", "trackClick", "trackLink", "trackForm", "pageview", "identify", "reset", "group", "track", "ready", "alias", "debug", "page", "once", "off", "on", "addSourceMiddleware", "addIntegrationMiddleware", "setAnonymousId", "addDestinationMiddleware", "register"];
+  analytics.factory = function (e) { return function () { var t = Array.prototype.slice.call(arguments); t.unshift(e); analytics.push(t); return analytics; }; };
+  for (var e = 0; e < analytics.methods.length; e++) { var key = analytics.methods[e]; analytics[key] = analytics.factory(key); }
+  analytics.load = function (key, o) {
+    var t = document.createElement("script"); t.type = "text/javascript"; t.async = !0;
+    t.setAttribute("data-global-customerio-analytics-key", i);
+    t.src = "https://cdp.customer.io/v1/analytics-js/snippet/" + key + "/analytics.min.js";
+    var n = document.getElementsByTagName("script")[0]; n.parentNode.insertBefore(t, n);
+    analytics._writeKey = key; analytics._loadOptions = o;
+  };
+  analytics.SNIPPET_VERSION = "4.15.3";
+  analytics.load(writeKey);
+})(CIO_KEY);
+
+const newRun = () => Date.now().toString(36).slice(-6);
+let run = newRun(), sent = new Set(), calls = 0, cioOk = false, cioFail = false;
+const uid = () => "demo-casarica-" + run;
+const mail = () => "lucia.gimenez+" + run + "@example.com";
+
+function paintCio() {
+  const st = $("cstat");
+  st.textContent = cioOk ? "Conectado a Customer.io" : cioFail ? "Sin conexión" : "Conectando…";
+  st.classList.toggle("off", !cioOk);
+  $("cio").innerHTML = (cioFail && !cioOk ? "No cargó Customer.io: la demo sigue como simulación. " : "") +
+    "ID en Customer.io: <b>" + uid() + "</b> · " + calls + (calls === 1 ? " llamada enviada" : " llamadas enviadas") +
+    ' · <a href="' + CIO_PEOPLE + '" target="_blank" rel="noopener">Ver en Customer.io →</a>';
+}
+function cio(kind, a, b) {
+  const ca = window.cioanalytics;
+  if (!ca) return;
+  try {
+    if (kind === "identify") ca.identify(uid(), Object.assign({ demo: "Casa Rica", demo_run: run }, a));
+    else ca.track(a, Object.assign({ demo: "Casa Rica" }, b));
+    calls++;
+  } catch (err) { console.warn("[cio]", err); }
+  paintCio();
+}
+window.cioanalytics.ready(() => { cioOk = true; paintCio(); });
+setTimeout(() => { if (!cioOk) { cioFail = true; paintCio(); } }, 6000);
+window.cioanalytics.page("Demo Casa Rica");
+
+const SEND = [
+  (o) => {
+    cio("identify", { first_name: "Lucía", last_name: "Giménez", telefono: "+595 981 555 013", acepta_whatsapp: o.perm, origen: "Instagram" });
+    cio("track", "consulta_whatsapp", { origen: "Instagram", tema: "regalo para fiestas", atendio: "SAC" });
+  },
+  (o, v) => {
+    cio("identify", { email: mail(), canal_compra: "web", interes: v ? "Vinos y quesos" : "Frutas y verduras", compra_bebidas: v, compras: 1 });
+    cio("track", "pedido_realizado", { pedido: "W-20931", canal: "web", total: v ? 412000 : 186000, moneda: "PYG",
+      productos: v ? ["Vino tinto Aldonza", "Quesos", "Panettone"] : ["Frutas", "Verduras", "Pan de masa madre"] });
+  },
+  () => {
+    cio("track", "pedido_despachado", { pedido: "W-20931", entrega: "hoy de 12:00 a 14:00" });
+    cio("track", "pedido_entregado", { pedido: "W-20931" });
+  },
+  (o, v) => {
+    cio("identify", { canal_compra: "web y sucursal", compras: 2 });
+    cio("track", "compra_sucursal", { total: 238000, moneda: "PYG", identificada_con: "cédula",
+      productos: v ? ["Vino blanco", "Tabla de fiambres"] : ["Frutas", "Verduras", "Yogur"] });
+  },
+  (o, v) => {
+    cio("track", "carrito_abandonado", { total: v ? 520000 : 265000, moneda: "PYG",
+      productos: v ? ["Espumante", "Panettone", "Jamón crudo"] : ["Pan dulce", "Frutas secas", "Sidra"] });
+    cio("track", "pedido_realizado", { canal: "web", origen: "recordatorio de carrito", total: v ? 520000 : 265000, moneda: "PYG" });
+    cio("identify", { compras: 3 });
+  },
+  (o, v) => {
+    cio("track", "promo_semanal", { promo: v ? "Viernes de Bodega" : "Power Monday", motivo: v ? "compra bebidas" : "compra frutas y verduras" });
+  },
+  () => {
+    cio("identify", { dias_sin_comprar: 21 });
+    cio("track", "pedido_realizado", { canal: "web", origen: "flujo Recompra" });
+    cio("identify", { compras: 4, dias_sin_comprar: 0 });
+  }
+];
+
+function build(n) {
+  const s = { a: {}, act: [], msgs: [], j: new Set(), g: new Set(), when: "" };
+  for (let i = 0; i < n; i++) { s.when = STEPS[i].w; STEPS[i].run(s, opts()); }
+  return s;
+}
+
+function render() {
+  const s = build(cur);
+  $("pos").textContent = "Paso " + cur + " de " + STEPS.length;
+  $("steps").innerHTML = STEPS.map((st, i) => {
+    const cls = i < cur - 1 ? "done" : i === cur - 1 ? "cur" : "";
+    const ch = st.choice ? '<div class="choice"><button type="button" data-cat="vino" aria-pressed="' + (cat === "vino") + '">Vinos y quesos</button><button type="button" data-cat="fresco" aria-pressed="' + (cat === "fresco") + '">Frutas y verduras</button></div>' : "";
+    return '<li class="' + cls + '"><button class="step" type="button" data-i="' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span class="w">' + st.w + '</span><span class="t">' + st.t + '</span><span class="d">' + st.d + "</span></button>" + ch + "</li>";
+  }).join("");
+  $("prev").disabled = cur === 0;
+  $("next").disabled = cur === STEPS.length;
+  $("next").textContent = cur === 0 ? "Empezar →" : cur === STEPS.length ? "Fin de la demo" : "Siguiente paso →";
+
+  const known = !!s.a.nombre;
+  $("who").classList.toggle("known", known);
+  $("av").textContent = known ? "LG" : "?";
+  $("wname").textContent = known ? "Lucía Giménez" : "Todavía no la conocemos";
+  $("wsub").textContent = known ? (s.a.email ? "Un perfil: teléfono + email unidos" : "Perfil creado por la consulta de WhatsApp") : "Sin datos: empezá por el paso 1";
+
+  const vals = {};
+  $("attrs").innerHTML = ATTRS.map(([k, label]) => {
+    const v = s.a[k];
+    vals[k] = v ? String(v[0]) : "";
+    const fl = v && prevVals[k] !== vals[k] ? " flash" : "";
+    return '<div class="k' + fl + '">' + label + '</div><div class="v' + (v ? "" : " em") + fl + '">' + (v ? v[0] : "—") + '</div><div class="s' + fl + '">' + (v ? v[1] : "") + "</div>";
+  }).join("");
+  prevVals = vals;
+
+  $("segs").innerHTML = s.g.size ? [...s.g].map((g) => '<span class="chip">' + g + "</span>").join("") : '<span class="chip none">Ninguno todavía</span>';
+  $("jrn").innerHTML = s.j.size ? [...s.j].map((g) => '<span class="chip j">' + g + "</span>").join("") : '<span class="chip none">Ninguno todavía</span>';
+
+  const fmt = (p) => p ? Object.entries(p).map(([k, v]) => k + ": " + v).join(" · ") : "";
+  $("act").innerHTML = s.act.length ? s.act.slice().reverse().map((e) =>
+    '<li class="' + (e.sys ? "sys" : "") + '"><span class="e">' + e.name + '</span><span class="src2">' + e.src + "</span>" + (e.props && !e.sys ? '<span class="p">' + fmt(e.props) + "</span>" : "") + '<span class="tm">' + e.t + "</span></li>").join("")
+    : '<li class="empty">Acá aparecen los eventos a medida que Lucía hace cosas.</li>';
+
+  $("mcount").textContent = s.msgs.length + (s.msgs.length === 1 ? " mensaje" : " mensajes");
+  $("inbox").innerHTML = s.msgs.length ? s.msgs.map((m) =>
+    '<div class="msg' + (m.ch === "wa" ? " wa" : "") + '"><div class="ch"><b>' + (m.ch === "wa" ? "WhatsApp · Casa Rica" : "Email · Casa Rica") + "</b><span>" + m.t + "</span></div>" +
+    (m.ch === "email" ? '<div class="sj">' + m.sj + "</div>" : "") + "<div>" + m.b + "</div>" +
+    (m.ctx ? '<div class="ctx">Te escribimos porque aceptaste recibir novedades de Casa Rica por WhatsApp. Respondé BAJA para no recibir más.</div>' : "") +
+    (m.ab ? '<div class="ab">' + m.ab + "</div>" : "") + "</div>").join("")
+    : '<div class="empty">Todavía no le llegó nada.</div>';
+  const ib = $("inbox"); ib.scrollTop = ib.scrollHeight;
+}
+
+function go(n) {
+  n = Math.max(0, Math.min(STEPS.length, n));
+  for (let i = 0; i < n; i++) if (!sent.has(i)) { sent.add(i); SEND[i](opts(), cat === "vino"); }
+  cur = n; render();
+}
+$("next").addEventListener("click", () => go(cur + 1));
+$("prev").addEventListener("click", () => go(cur - 1));
+$("reset").addEventListener("click", () => {
+  try { window.cioanalytics.reset(); } catch (err) {}
+  run = newRun(); sent = new Set(); calls = 0; prevVals = {}; paintCio(); go(0);
+});
+$("perm").addEventListener("change", () => {
+  if (sent.has(0)) cio("identify", { acepta_whatsapp: $("perm").checked });
+  render();
+});
+$("steps").addEventListener("click", (e) => {
+  const c = e.target.closest("[data-cat]");
+  if (c) {
+    cat = c.dataset.cat;
+    if (sent.has(1)) cio("identify", { interes: cat === "vino" ? "Vinos y quesos" : "Frutas y verduras", compra_bebidas: cat === "vino" });
+    render(); return;
+  }
+  const b = e.target.closest("[data-i]");
+  if (b) go(Number(b.dataset.i));
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input,textarea")) return;
+  if (e.key === "ArrowRight") go(cur + 1);
+  if (e.key === "ArrowLeft") go(cur - 1);
+});
+paintCio();
+go(0);
+
+const map = $("map"), svg = $("wires"), card = $("pcard");
+const drawWires = () => {
+  if (getComputedStyle(svg).display === "none") return;
+  const m = map.getBoundingClientRect(), c = card.getBoundingClientRect();
+  const tx = c.left - m.left, ty = c.top - m.top + c.height / 2;
+  svg.innerHTML = [...$("srcs").children].map((li, i, all) => {
+    const r = li.getBoundingClientRect();
+    const sx = r.right - m.left, sy = r.top - m.top + r.height / 2;
+    const ey = ty + (i - (all.length - 1) / 2) * 10;
+    const mx = sx + (tx - sx) / 2;
+    return '<path d="M' + sx + " " + sy + " C" + mx + " " + sy + " " + mx + " " + ey + " " + tx + " " + ey + '" fill="none" stroke="var(--line2)" stroke-width="1.5"/><circle cx="' + sx + '" cy="' + sy + '" r="3.5" fill="var(--ink)"/>';
+  }).join("") + '<circle cx="' + tx + '" cy="' + ty + '" r="6" fill="var(--acc)"/>';
+};
+const wiresObs = new ResizeObserver(drawWires);
+wiresObs.observe(map);
+}
+</script>
+</body>
+</html>
